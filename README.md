@@ -1,90 +1,57 @@
-# Feedback & Abuse Reports — HostBill Module
+<p align="center"><img src="docs/presentation/images/banner-en.png" alt="Feedback and Abuse Reports for HostBill: One HostBill module for customer feedback and phishing, malware, spam or network abuse reports"></p>
 
-> **Module slug:** `feedback_abuse`
-> **Base class:** `OtherModule`
-> **Version:** 1.0.2
-> **Owner:** Pho Tue SoftWare And Technology Solutions Joint Stock Company (MST: 0318222903)
-> **License:** Commercial — see [LICENSE](LICENSE)
+# Feedback and Abuse Reports for HostBill
 
-A single HostBill module that exposes the following report forms:
+**English** · [Tiếng Việt](README.vi.md)
 
-| # | Type | Form |
-|---|---|---|
-| 1 | `feedback`       | Gửi góp ý (General feedback) |
-| 2 | `phishing`       | Báo cáo PHISHING |
-| 3 | `malware`        | Báo cáo MALWARE |
-| 4 | `botnet`         | Báo cáo BOTNETS / C2 |
-| 5 | `spam`           | Báo cáo SPAM |
-| 6 | `domain_abuse`   | Báo cáo lạm dụng tên miền |
-| 7 | `network_abuse`  | Reporting network abuse (catch-all) |
+Hosting companies receive abuse reports by email, chat and phone. This module gives them one form with seven report types, in the client area or embedded on another website, and one list in HostBill where staff work through the reports. Each report gets a public ID that the sender can use to look up its status.
 
-All forms share the same 7 fields the user spec calls out:
+**Showcase**: [features, flow, components](docs/presentation/SHOWCASE.md) · **Overview deck**: [PowerPoint](docs/presentation/feedback_abuse_module_hostbill-en.pptx), [PDF](docs/presentation/feedback_abuse_module_hostbill-en.pdf)
 
-- **Họ và tên** (full name, required)
-- **Số điện thoại** (phone, optional)
-- **Email** (required)
-- **URL / Website / Tên miền** (required)
-- **Loại báo cáo lạm dụng** (required, enum)
-- **Nội dung báo cáo** (required, free text)
-- **File đính kèm** (optional, multi-file)
+<p align="center"><img src="docs/presentation/images/features-en.png" alt="What the module does: Seven report types; Attachments; Embed anywhere; Rate limit; Staff notice; Two languages"></p>
 
----
+## How it works
+
+<p align="center"><img src="docs/presentation/images/flow-en.png" alt="Submit → Check → Handle → Close"></p>
+
+## Report types
+
+| Type | Form |
+| --- | --- |
+| `feedback` | General feedback |
+| `phishing` | Phishing |
+| `malware` | Malware |
+| `botnet` | Botnet or C2 server |
+| `spam` | Spam |
+| `domain_abuse` | Domain abuse |
+| `network_abuse` | Network abuse, for anything else |
+
+Every form has the same seven fields: full name, phone (optional), email, URL or domain, report type, report text and attachments (optional, several files).
 
 ## What ships
 
+```text
+feedback_abuse/
+├── class.feedback_abuse.php            main module class
+├── install.sql                         6 tables
+├── admin/                              controller and templates for staff
+├── user/                               public form controller and template
+├── widgets/, widget_templates/         client-area widget and iframe form
+├── orm/                                report, attachment, note, rate, token, audit
+├── lib/                                submission, file store, embed tokens, rate limiter
+├── api/                                routes and route cache
+├── cron/                               daily clean-up
+└── event/                              observer event methods
 ```
-module_dev_hostbill/Other/feedback_abuse/
-├── class.feedback_abuse.php            ← main module class (OtherModule)
-├── install.sql                         ← 6 tables, ###### separator
-├── admin/
-│   ├── class.feedback_abuse_controller.php
-│   └── templates/default.tpl
-├── user/
-│   ├── class.feedback_abuse_controller.php
-│   └── template.tpl
-├── widgets/
-│   └── widget.feedback_form.php        ← client-area Widget (per CLAUDE.md §-1)
-├── widget_templates/
-│   ├── widget_feedback_form_inline.tpl ← HostBill-hosted
-│   └── widget_feedback_form_embed.tpl  ← 3rd-party iframe
-├── orm/
-│   ├── class.report.php                ← Eloquent model
-│   ├── class.attachment.php
-│   ├── class.note.php
-│   ├── class.rate.php
-│   ├── class.token.php
-│   └── class.audit.php
-├── lib/
-│   ├── class.report_service.php        ← submission service
-│   ├── class.attachment_store.php      ← file I/O
-│   ├── class.embed_token.php           ← HMAC token manager
-│   └── class.rate_limiter.php
-├── api/
-│   ├── class.feedback_abuse_apiroutes.php
-│   └── feedback_abuse_apiroutes.json
-├── cron/
-│   └── class.feedback_abuse_cron.php
-├── event/
-│   └── class.feedback_abuse_handle.php ← Observer event methods
-├── lang/                               ← reserved for per-language overrides
-├── assets/, docs/, tests/              ← dev aids
-├── README.md
-├── SECURITY.md
-├── LICENSE
-├── NOTICE
-└── DEVKIT.md
-```
-
----
 
 ## Install
 
 1. Copy the folder into `includes/modules/Other/feedback_abuse/`.
 2. HostBill Admin → **Settings → Modules → Feedback & Abuse Reports** → **Install**.
 3. Set:
-   - **Notify admin email** — comma-separated recipients for new reports.
-   - **Embed HMAC secret** — long random string, used for 3rd-party embeds.
-   - **Storage path** — absolute path on disk; created if missing.
+   - **Notify admin email**, comma-separated recipients for new reports.
+   - **Embed HMAC secret**, long random string, used for 3rd-party embeds.
+   - **Storage path**, absolute path on disk; created if missing.
 4. Place the **Widget_feedback_form** widget on the desired client pages
    (Admin → Settings → Client Portal → Widgets).
 
@@ -109,12 +76,10 @@ hmac-sha256(METHOD + "\n" + PATH + "\n" + BODY, EMBED_HMAC_SECRET + ":" + TOKEN_
 ```
 Reference PHP implementation lives in
 `lib/class.embed_token.php::computeHmac()`.  A reference JS client is
-included in the embed template (the iframe is self-contained — the
+included in the embed template (the iframe is self-contained, the
 3rd-party site does not need to call the API directly).
 
 The form auto-resizes the iframe via `postMessage`.
-
----
 
 ## Public API
 
@@ -152,8 +117,6 @@ Returns:
 HostBill User API route metadata is cached in `api/feedback_abuse_apiroutes.json`.
 The PHP route class also carries `@route` docblocks so the cache can be regenerated in `DEV_ENV`.
 
----
-
 ## Security
 
 See [SECURITY.md](SECURITY.md). Highlights:
@@ -169,8 +132,6 @@ See [SECURITY.md](SECURITY.md). Highlights:
 - The 3rd-party form posts to the same HostBill origin via the
   embedded iframe; cross-origin access is gated by the HMAC.
 
----
-
 ## Cron
 
 Runs daily (HostBill auto-dispatches). Operations:
@@ -180,15 +141,11 @@ Runs daily (HostBill auto-dispatches). Operations:
 3. Auto-close `new` reports older than `auto_close_after_days` (default 30).
 4. Mark expired embed tokens as revoked (audit visibility).
 
----
-
 ## Localization
 
 Two built-in languages: **English** + **Vietnamese**.
 Embed visitor language is auto-detected from `Accept-Language`.
 The widget can be force-set via the `language_default` config.
-
----
 
 ## Changelog
 
@@ -197,3 +154,11 @@ The widget can be force-set via the `language_default` config.
 | 1.0.2 | 2026-06-11 | Fixed admin report-list/CSV filters on PHP 8 by avoiding old Illuminate local-scope `count(null)` behavior. Fixed client-area controller class naming for HostBill loader compatibility. |
 | 1.0.1 | 2026-06-11 | Fixed HostBill User API route visibility by replacing malformed route cache metadata and adding `@route` docblocks. Hardened `getLang()` access to avoid stale-deploy fatals. |
 | 1.0.0 | 2026-06-11 | Initial release. 7 report types, embed widget, JSON API, admin dashboard, audit log. |
+
+## License
+
+Dual licence, see [LICENSE](LICENSE): MIT for internal use by the licensee, and a separate commercial agreement for redistribution, sub-licensing or inclusion in a resold HostBill product. Contact: sales@photuesoftware.com. Third-party notices are in [NOTICE](NOTICE).
+
+## Project documents
+
+[License](LICENSE) · [Notices](NOTICE) · [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Support](SUPPORT.md) · [Changelog](CHANGELOG.md)
